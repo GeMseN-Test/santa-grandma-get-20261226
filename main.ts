@@ -53,6 +53,16 @@ function assertExpected(bounties: string[]): void {
   if (bounties.length !== EXPECTED.length) {
     throw new Error("expected " + EXPECTED.length + " bounties, saw " + bounties.length);
   }
+  if (new Set(bounties).size !== bounties.length) {
+    throw new Error("duplicate bounty URL in declaration");
+  }
+  // Order is part of the declaration: Santa first, Grandma second, so a
+  // silently swapped file is caught instead of delivered as-is.
+  for (let i = 0; i < EXPECTED.length; i++) {
+    if (bounties[i] !== EXPECTED[i]) {
+      throw new Error("bounty order mismatch at index " + i + ": " + bounties[i]);
+    }
+  }
   for (const url of EXPECTED) {
     if (!bounties.includes(url)) throw new Error("missing named bounty: " + url);
   }
